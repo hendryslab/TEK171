@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEK171 Six Sigma Black Belt: labs</title>
+<style>
+:root {
+  color-scheme: only light;
+  --bg: #F3F5F8; --surface: #FFFFFF; --ink: #18222F; --muted: #5B6878; --line: #D5DBE3;
+  --accent: #1F4E79; --soft: #E6ECF3;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; }
+main { max-width: 860px; margin: 0 auto; padding: 28px 16px 64px; display: flex; flex-direction: column; gap: 18px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--accent); }
+h1 { font-family: var(--display); font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; }
+p.lead { margin: 0; color: var(--muted); }
+.labs { display: flex; flex-direction: column; gap: 12px; }
+a.lab { display: block; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent);
+  border-radius: 10px; padding: 16px 18px; text-decoration: none; color: inherit; }
+a.lab:hover, a.lab:focus-visible { background: var(--soft); outline: none; border-color: var(--accent); }
+a.lab .kicker { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+a.lab .name { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--accent); }
+a.lab .what { color: var(--ink); }
+a.lab .go { margin-top: 6px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">TEK171 Six Sigma Black Belt</div>
+  <h1>Labs</h1>
+  <p class="lead">Choose the lab your facilitator names. One laptop per group is enough.</p>
+
+  <div class="labs">
+
+    <!-- ONE LAB = ONE BLOCK. To add a lab: copy the block from <a class="lab" ...> to </a>,
+         paste it below the last one, and change the file name (href) and the three texts. -->
+
+    <a class="lab" href="datavis.html">
+      <div class="kicker">Statistical thinking and data visualization</div>
+      <div class="name">The Campaign Verdict</div>
+      <div class="what">Three decisions about a sales campaign: first on the numbers, then on the picture.</div>
+      <div class="go">Open the lab →</div>
+    </a>
+
+  </div>
+</main>
+</body>
+</html>
