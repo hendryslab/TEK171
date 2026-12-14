@@ -926,7 +926,10 @@ try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && typeof
 const HASH = location.hash.replace("#", "");
 const preview = HASH === "facilitator";
 const PRES = /^presenter/.test(HASH), DECK = /^(slides|prelecture|presenter)/.test(HASH), PRE = /^prelecture/.test(HASH);
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+/* Teacher shortcut: the address ending in #case1, #case2 or #case3 opens that case with a test group. Nothing is read from or saved to this device. */
+const TESTCASE = /^case[1-3]$/.test(HASH) ? Number(HASH.slice(4)) : 0;
+if (TESTCASE) { const at = SCREENS.indexOf("c" + TESTCASE + "a"), w = {}; SCREENS.slice(0, at).forEach((id) => { if ("gk".includes(id[0])) w[id] = true; }); S = { at, max: at, a: { jmp: "y", knowlock: 1 }, group: "TEST", role: "lead", t: {}, w, sent: null }; }
+function save() { if (TESTCASE) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const clean = (v) => (v == null ? "" : String(v)).replace(/\s+/g, " ").replace(/"/g, "'").trim();
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z]/g, "");
 const stamp = (id) => { if (!S.t[id]) S.t[id] = Date.now(); };
@@ -1221,7 +1224,7 @@ function teacher() { const base = location.href.split("#")[0];
   return `<header class="top"><span class="brand">The Campaign Verdict · teacher view</span><span class="where">TEK171 · statistical thinking and data visualization</span></header>
   <div class="tv">
   <p class="tvlinks">${LINK("Slides", base + "#slides")} · ${LINK("Pre-lecture slides", base + "#prelecture")} · ${LINK("Lab page", base)}</p>
-  <div class="card stack"><h2>Codes</h2><div class="recap-wrap"><table class="recap tvcodes"><tr><th>Say</th><th>When</th></tr><tr><td>${say(ENTRY_CODE)}</td><td>The lab starts</td></tr>${CASES.filter((c) => WALKS.includes(c.n)).map((c) => `<tr><td>${say(WORDS[c.n - 1])}</td><td>After the board walk of <b>case ${c.n}</b></td></tr>`).join("")}<tr><td>${say(RESCUE)}</td><td>A group is stuck in JMP</td></tr></table></div></div>
+  <div class="card stack"><h2>Codes</h2><div class="recap-wrap"><table class="recap tvcodes"><tr><th>Say</th><th>When</th></tr><tr><td>${say(ENTRY_CODE)}</td><td>The lab starts</td></tr>${CASES.filter((c) => WALKS.includes(c.n)).map((c) => `<tr><td>${say(WORDS[c.n - 1])}</td><td>After the board walk of <b>case ${c.n}</b></td></tr>`).join("")}<tr><td>${say(RESCUE)}</td><td>A group is stuck in JMP</td></tr></table></div><p class="hint">To try one case without the others: open the lab address ending in <b>#case1</b>, <b>#case2</b> or <b>#case3</b>. It opens that case with a test group. Nothing is saved, and the answers of a real group on the same device stay as they are. For you only: do not give it to participants.</p></div>
   <div class="card stack"><h2>What happens, in order</h2><div class="recap-wrap"><table class="recap tvflow"><tr><th>Time</th><th>What</th><th>You</th></tr>
   <tr><td>${roundMin(1) + roundMin(0)} min</td><td><b>Talk</b> · ten questions</td><td>Question · vote · your click reveals. Nothing appears by itself.</td></tr>
   <tr><td>2 min</td><td><b>The case</b> · Pharma Inc.</td><td>Groups of 2 to 4 · lab page · say ${say(ENTRY_CODE)}</td></tr>
@@ -1268,7 +1271,7 @@ function render() {
     body = (fol && id !== "intro" && !st.gate ? `<p class="folnote">You see what your group leader sees, and you can open and try everything. Decide together; only your group leader's device enters the answers.</p>` : "") + st.html() + (st.mins && (!RO || fol) ? `<p class="mins">${st.mins}</p>` : "");
     foot = looking ? `<div class="lookbar"><span>Read only. You are looking back.</span><span>${S.at > 0 ? `<button type="button" class="go secondary" data-back>Earlier</button>` : ""}<button type="button" class="go secondary" data-fwd>Later</button><button type="button" class="go" data-return>Return to our current screen</button></span></div>` : st.gate || id === "intro" ? "" : `<p><button type="button" class="go" data-next ${fol || st.ok() ? "" : "disabled"}>${fol ? "Continue" : st.go}</button></p>`;
     if (!looking && S.at > 0) foot += `<p><button type="button" class="go secondary" data-back>Look back at earlier screens (read only)</button></p>`; }
-  const who = S.role === "lead" ? ` · group ${esc(S.group)}` : S.role === "follow" ? " · following along" : "";
+  const who = TESTCASE ? " · test run, nothing is saved" : S.role === "lead" ? ` · group ${esc(S.group)}` : S.role === "follow" ? " · following along" : "";
   const clock = "";
   const stars = S.role === "lead" && pos > 0 ? `<div class="starrow" style="gap:.5rem">${clock}</div>` : "";
   app.innerHTML = `<header class="top"><span class="brand">The Campaign Verdict</span><span class="where">${label(id)}${who}</span></header>${track}${stars}<div class="stack">${body}${foot}</div>`;
@@ -1332,12 +1335,12 @@ document.addEventListener("keydown", (e) => {
   if (k) { e.preventDefault(); deckKey(k); }
 });
 window.addEventListener("resize", () => { if (PRES) presFit(); else if (DECK) deckFit(); });
-window.addEventListener("hashchange", () => { if (/^(slides|prelecture|presenter)(-\d+)?$/.test(location.hash.slice(1)) !== DECK || (location.hash === "#facilitator") !== preview) location.reload(); });
+window.addEventListener("hashchange", () => { if (TESTCASE || /^case[1-3]$/.test(location.hash.slice(1)) || /^(slides|prelecture|presenter)(-\d+)?$/.test(location.hash.slice(1)) !== DECK || (location.hash === "#facilitator") !== preview) location.reload(); });
 
 /* Entry lock: the address can be shared before class. To change a code: put the new word (letters only) through btoa(). */
 const LKEY = KEY + "-open";
 let OPENED = false; try { OPENED = localStorage.getItem(LKEY) === "1"; } catch (e) {}
-const lockOn = () => !OPENED && !preview && !DECK;
+const lockOn = () => !OPENED && !preview && !DECK && !TESTCASE;
 const _renderOpen = render;
 render = function () {
   if (!lockOn()) { _renderOpen.apply(null, arguments); return; }
